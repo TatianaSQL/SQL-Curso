@@ -7,9 +7,8 @@ USE alquiler_barcelona;
 -- PROYECTO: Base de datos sobre viviendas en alquiler
 -- OBJETIVO: Organizar información estadística existente sobre alquiler
 -- de viviendas por territorio y año.
--- FUENTES OFICIALES:
--- 1) https://www.barcelona.cat/habitatge/es/recursos/vivienda-en-datos
--- 2) https://portaldades.ajuntament.barcelona.cat/es/estad%C3%ADsticas/b37xv8wcjh
+-- FUENTE OFICIAL:
+-- https://portaldades.ajuntament.barcelona.cat/es/estad%C3%ADsticas/b37xv8wcjh
 -- CSV de trabajo: alquiler_normalizado.csv
 -- Columnas del CSV: territorio, anio, precio_medio_eur_mes.
 -- Unidad: EUR/mes. Son valores estadísticos agregados, no anuncios
@@ -1812,22 +1811,22 @@ ORDER BY o.valor DESC;
 
 -- =====================================================
 -- CONSULTA 2. Comparación del precio del alquiler
--- entre 2025 y 2026 por barrio.
+-- entre 2017 y 2026 por barrio.
 --
 -- Objetivo:
 -- Comparar el precio medio del alquiler de cada barrio
--- entre los años 2025 y 2026 y calcular la diferencia
+-- entre los años 2017 y 2026 y calcular la diferencia
 -- en euros, identificando los barrios con mayores
 -- incrementos y disminuciones.
 -- =====================================================
 USE alquiler_barcelona;
 SELECT
     t.nombre_territorio AS barrio,
-    MAX(CASE WHEN o.anio = 2025 THEN o.valor END) AS precio_2025,
+    MAX(CASE WHEN o.anio = 2017 THEN o.valor END) AS precio_2017,
     MAX(CASE WHEN o.anio = 2026 THEN o.valor END) AS precio_2026,
     ROUND(
         MAX(CASE WHEN o.anio = 2026 THEN o.valor END) -
-        MAX(CASE WHEN o.anio = 2025 THEN o.valor END),
+        MAX(CASE WHEN o.anio = 2017 THEN o.valor END),
         2
     ) AS diferencia_eur
 FROM observacion o
@@ -1835,7 +1834,7 @@ JOIN territorio t
     ON o.id_territorio = t.id_territorio
 WHERE t.tipo_territorio = 'barrio'
     AND o.id_indicador = 1
-    AND o.anio IN (2025, 2026)
+    AND o.anio IN (2017, 2026)
 GROUP BY t.id_territorio, t.nombre_territorio
 HAVING COUNT(DISTINCT o.anio) = 2
 ORDER BY diferencia_eur DESC;
@@ -1865,25 +1864,25 @@ ORDER BY t.nombre_territorio, o.anio;
 
 -- =====================================================
 -- CONSULTA 4. Variación absoluta y porcentual del alquiler
--- entre 2017 y 2025 por barrio.
+-- entre 2017 y 2026 por barrio.
 --
 -- Objetivo:
 -- Calcular la diferencia en euros y en porcentaje
--- entre los precios medios de 2017 y 2025.
+-- entre los precios medios de 2017 y 2026.
 -- =====================================================
 
 SELECT
     t.nombre_territorio AS barrio,
     MAX(CASE WHEN o.anio = 2017 THEN o.valor END) AS precio_2017,
-    MAX(CASE WHEN o.anio = 2025 THEN o.valor END) AS precio_2025,
+    MAX(CASE WHEN o.anio = 2026 THEN o.valor END) AS precio_2026,
     ROUND(
-        MAX(CASE WHEN o.anio = 2025 THEN o.valor END) -
+        MAX(CASE WHEN o.anio = 2026 THEN o.valor END) -
         MAX(CASE WHEN o.anio = 2017 THEN o.valor END),
         2
     ) AS variacion_eur,
     ROUND(
         (
-            MAX(CASE WHEN o.anio = 2025 THEN o.valor END) -
+            MAX(CASE WHEN o.anio = 2026 THEN o.valor END) -
             MAX(CASE WHEN o.anio = 2017 THEN o.valor END)
         ) /
         MAX(CASE WHEN o.anio = 2017 THEN o.valor END) * 100,
@@ -1894,7 +1893,7 @@ JOIN territorio t
     ON o.id_territorio = t.id_territorio
 WHERE t.tipo_territorio = 'barrio'
     AND o.id_indicador = 1
-    AND o.anio IN (2017, 2025)
+    AND o.anio IN (2017, 2026)
 GROUP BY t.id_territorio, t.nombre_territorio
 HAVING COUNT(DISTINCT o.anio) = 2
 ORDER BY variacion_porcentual DESC;
@@ -1902,7 +1901,7 @@ ORDER BY variacion_porcentual DESC;
 
 -- =====================================================
 -- CONSULTA 5. Ranking de los 10 barrios con mayor
--- crecimiento porcentual del alquiler entre 2017 y 2025.
+-- crecimiento porcentual del alquiler entre 2017 y 2026.
 --
 -- Objetivo:
 -- Identificar los diez barrios con mayor incremento
@@ -1912,10 +1911,10 @@ ORDER BY variacion_porcentual DESC;
 SELECT
     t.nombre_territorio AS barrio,
     MAX(CASE WHEN o.anio = 2017 THEN o.valor END) AS precio_2017,
-    MAX(CASE WHEN o.anio = 2025 THEN o.valor END) AS precio_2025,
+    MAX(CASE WHEN o.anio = 2026 THEN o.valor END) AS precio_2026,
     ROUND(
         (
-            MAX(CASE WHEN o.anio = 2025 THEN o.valor END) -
+            MAX(CASE WHEN o.anio = 2026 THEN o.valor END) -
             MAX(CASE WHEN o.anio = 2017 THEN o.valor END)
         ) /
         MAX(CASE WHEN o.anio = 2017 THEN o.valor END) * 100,
@@ -1926,7 +1925,7 @@ JOIN territorio t
     ON o.id_territorio = t.id_territorio
 WHERE t.tipo_territorio = 'barrio'
     AND o.id_indicador = 1
-    AND o.anio IN (2017, 2025)
+    AND o.anio IN (2017, 2026)
 GROUP BY t.id_territorio, t.nombre_territorio
 HAVING COUNT(DISTINCT o.anio) = 2
 ORDER BY crecimiento_porcentual DESC
@@ -1935,7 +1934,7 @@ LIMIT 10;
 
 -- =====================================================
 -- CONSULTA 6. Comparación del precio del alquiler
--- entre barrios y sus distritos en 2025.
+-- entre barrios y sus distritos en 2026.
 --
 -- Objetivo:
 -- Comparar el precio medio del alquiler de cada barrio
@@ -1957,8 +1956,8 @@ JOIN observacion od
     ON d.id_territorio = od.id_territorio
 WHERE b.tipo_territorio = 'barrio'
     AND d.tipo_territorio = 'distrito'
-    AND ob.anio = 2025
-    AND od.anio = 2025
+    AND ob.anio = 2026
+    AND od.anio = 2026
     AND ob.id_indicador = 1
     AND od.id_indicador = 1
 ORDER BY d.nombre_territorio, diferencia_eur DESC;
@@ -1966,7 +1965,7 @@ ORDER BY d.nombre_territorio, diferencia_eur DESC;
 
 -- =====================================================
 -- CONSULTA 7. Comparación del precio del alquiler
--- de cada barrio con el municipio de Barcelona en 2025.
+-- de cada barrio con el municipio de Barcelona en 2026.
 --
 -- Objetivo:
 -- Comparar el precio medio del alquiler de cada barrio
@@ -1992,8 +1991,8 @@ JOIN territorio tb
     ON b.id_territorio = tb.id_territorio
 WHERE t.tipo_territorio = 'barrio'
     AND BINARY tb.nombre_territorio = BINARY 'Barcelona'
-    AND o.anio = 2025
-    AND b.anio = 2025
+    AND o.anio = 2026
+    AND b.anio = 2026
     AND o.id_indicador = 1
     AND b.id_indicador = 1
 ORDER BY diferencia_eur DESC;
@@ -2033,14 +2032,14 @@ FROM (
         ON o.id_territorio = t.id_territorio
     WHERE t.tipo_territorio = 'barrio'
         AND o.id_indicador = 1
-        AND o.anio BETWEEN 2017 AND 2025
+        AND o.anio BETWEEN 2017 AND 2026
 ) AS datos
 ORDER BY barrio, anio;
 
 
 -- =====================================================
 -- CONSULTA 9. Barrios por encima y por debajo
--- del precio medio de Barcelona en 2025.
+-- del precio medio de Barcelona en 2026.
 --
 -- Objetivo:
 -- Identificar qué barrios tienen un precio medio
@@ -2056,7 +2055,7 @@ SELECT
         JOIN territorio tb
             ON ob.id_territorio = tb.id_territorio
         WHERE BINARY tb.nombre_territorio = BINARY 'Barcelona'
-            AND ob.anio = 2025
+            AND ob.anio = 2026
             AND ob.id_indicador = 1
     ) AS precio_barcelona,
     CASE
@@ -2066,7 +2065,7 @@ SELECT
             JOIN territorio tb
                 ON ob.id_territorio = tb.id_territorio
             WHERE BINARY tb.nombre_territorio = BINARY 'Barcelona'
-                AND ob.anio = 2025
+                AND ob.anio = 2026
                 AND ob.id_indicador = 1
         ) THEN 'Por encima'
         WHEN o.valor < (
@@ -2075,7 +2074,7 @@ SELECT
             JOIN territorio tb
                 ON ob.id_territorio = tb.id_territorio
             WHERE BINARY tb.nombre_territorio = BINARY 'Barcelona'
-                AND ob.anio = 2025
+                AND ob.anio = 2026
                 AND ob.id_indicador = 1
         ) THEN 'Por debajo'
         ELSE 'Igual'
@@ -2084,14 +2083,14 @@ FROM observacion o
 JOIN territorio t
     ON o.id_territorio = t.id_territorio
 WHERE t.tipo_territorio = 'barrio'
-    AND o.anio = 2025
+    AND o.anio = 2026
     AND o.id_indicador = 1
 ORDER BY o.valor DESC;
 
 
 -- =====================================================
 -- CONSULTA 10. Estadísticas generales del precio
--- del alquiler por barrio entre 2017 y 2025.
+-- del alquiler por barrio entre 2017 y 2026.
 --
 -- Objetivo:
 -- Calcular el precio medio, mínimo, máximo y número
@@ -2109,7 +2108,7 @@ JOIN territorio t
     ON o.id_territorio = t.id_territorio
 WHERE t.tipo_territorio = 'barrio'
     AND o.id_indicador = 1
-    AND o.anio BETWEEN 2017 AND 2025
+    AND o.anio BETWEEN 2017 AND 2026
 GROUP BY t.id_territorio, t.nombre_territorio
 ORDER BY precio_medio_periodo DESC;
 
