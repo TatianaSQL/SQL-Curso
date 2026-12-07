@@ -1,0 +1,13 @@
+﻿
+[ODBC]
+DRIVER=MySQL ODBC 26.10 Unicode Driver
+UID=adm
+USER=adm
+SERVER=localhost
+PREFETCH=
+PORT=3306
+PASSWORD=cifo_2026
+NO_SCHEMA=1
+DFLT_BIGINT_BIND_STR=1
+DB=alquiler_barcelona
+DATABASE=alquiler_barcelona
