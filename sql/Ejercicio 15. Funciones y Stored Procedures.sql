@@ -157,3 +157,15 @@ DELIMITER ;
 -- Probar la stored procedure
 
 CALL sp_mayor_limite_credito(50000);
+
+SELECT `nomina`.`fx_bonos_mes`(
+    11, '2000/11/02', '2026/01/02', 1200.00
+);
+
+SELECT `nomina`.`fx_bonos_mes`(
+    11, '2000/05/02', '2026/11/02', 1200.00
+);
+
+SELECT `nomina`.`fx_bonos_mes`(
+    11, '2000/11/02', '2026/11/02', 1200.00
+);
